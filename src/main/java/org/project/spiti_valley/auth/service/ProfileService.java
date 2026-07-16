@@ -1,0 +1,91 @@
+package org.project.spiti_valley.auth.service;
+
+import lombok.RequiredArgsConstructor;
+import org.project.spiti_valley.auth.DTO.UserProfileDTO;
+import org.project.spiti_valley.auth.entity.User;
+import org.project.spiti_valley.auth.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class ProfileService {
+
+
+    private final UserRepository userRepository;
+
+
+    private final String uploadDirectory = "uploads";
+
+
+    public String uploadProfilePicture(
+            MultipartFile file,
+            String email
+    ) throws IOException {
+
+
+        if(file.isEmpty()){
+            throw new RuntimeException("File is empty");
+        }
+
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+
+        String fileName =
+                UUID.randomUUID()
+                        + "_"
+                        + file.getOriginalFilename();
+
+
+        Path uploadPath = Paths.get(uploadDirectory);
+
+
+        if(!Files.exists(uploadPath)){
+            Files.createDirectories(uploadPath);
+        }
+
+
+        Files.copy(
+                file.getInputStream(),
+                uploadPath.resolve(fileName),
+                StandardCopyOption.REPLACE_EXISTING
+        );
+
+
+        String imageUrl =
+                "http://localhost:8080/uploads/" + fileName;
+
+
+        user.setPfp(imageUrl);
+
+        userRepository.save(user);
+
+
+        return imageUrl;
+
+    }
+    public UserProfileDTO getCurrentUser(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return new UserProfileDTO(
+                user.getName(),
+                user.getEmail(),
+                user.getPhoneNumber(),
+                user.getPfp()
+        );
+    }
+
+}
