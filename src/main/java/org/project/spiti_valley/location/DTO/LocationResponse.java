@@ -1,4 +1,4 @@
-package org.project.spiti_valley.location.dto;
+package org.project.spiti_valley.location.DTO;
 
 
 import lombok.AllArgsConstructor;
@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 public class LocationResponse {
 
 
+    private Integer userId;
     private String name;
 
     private String profilePicture;

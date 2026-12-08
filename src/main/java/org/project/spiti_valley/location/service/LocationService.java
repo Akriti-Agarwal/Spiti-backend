@@ -13,13 +13,15 @@ import org.project.spiti_valley.auth.repository.TripMemberRepository;
 import org.project.spiti_valley.auth.repository.TripRepository;
 import org.project.spiti_valley.auth.repository.UserRepository;
 import org.project.spiti_valley.location.DTO.LocationRequest;
-import org.project.spiti_valley.location.dto.LocationResponse;
+import org.project.spiti_valley.location.DTO.LocationResponse;
 import org.project.spiti_valley.location.entity.LocationUpdate;
 import org.project.spiti_valley.location.repository.LocationRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Service
@@ -34,39 +36,45 @@ public class LocationService {
     private final SimpMessagingTemplate messagingTemplate;
     private final SosRepository sosRepository;
 
-    public LocationResponse getCurrentLocation(Long tripId){
-        Trip trip =
-                tripRepository.findById(tripId)
-                        .orElseThrow();
+    public List<LocationResponse> getCurrentLocation(Long tripId) {
 
-        System.out.println("Trip ID = " + trip.getId());
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new RuntimeException("Trip not found"));
 
-        LocationUpdate location =
-                locationRepository
-                        .findTopByTripOrderByUpdatedAtDesc(trip);
-        System.out.println(location);
+        List<Traveller> travellers = travellerRepository.findByTrip(trip);
 
+        List<LocationResponse> responses = new ArrayList<>();
 
-        return new LocationResponse(
-                location.getUser().getName(),
+        for (Traveller traveller : travellers) {
 
-                location.getUser().getPfp(),
+            User user = traveller.getUser();
 
-                location.getLocationName(),
+            LocationUpdate location = locationRepository
+                    .findTopByTripAndUserOrderByUpdatedAtDesc(trip, user)
+                    .orElse(null);
 
-                location.getLatitude(),
+            // Skip travellers who have not shared a GPS location yet
+            if (location == null) {
+                continue;
+            }
 
-                location.getLongitude(),
+            responses.add(new LocationResponse(
+                    user.getId(),
+                    user.getName(),
+                    user.getPfp(),
+                    location.getLocationName(),
+                    location.getLatitude(),
+                    location.getLongitude(),
+                    location.getSpeed(),
+                    location.getHeading(),
+                    traveller.getOnline(),
+                    location.getUpdatedAt()
+            ));
+        }
 
-                location.getSpeed(),
-
-                location.getHeading(),
-
-                true,
-
-                location.getUpdatedAt()
-        );
+        return responses;
     }
+
     public LocationResponse updateLocation(
             String email,
             Long tripId,
@@ -134,24 +142,23 @@ public class LocationService {
 
             LocationResponse response = new LocationResponse(
 
+                    savedLocation.getUser().getId(),
+
                     savedLocation.getUser().getName(),
-
                     savedLocation.getUser().getPfp(),
-
                     savedLocation.getLocationName(),
 
                     savedLocation.getLatitude(),
-
                     savedLocation.getLongitude(),
 
                     savedLocation.getSpeed(),
-
                     savedLocation.getHeading(),
 
                     traveller.getOnline(),
 
                     savedLocation.getUpdatedAt()
             );
+
 
             System.out.println("Broadcasting to topic: /topic/location/" + tripId);
 

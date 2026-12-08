@@ -41,7 +41,7 @@ public class DashboardResponseDTO {
     private String nextTitle;
     private String nextLocation;
     private LocalDateTime updatedAt;
-    private org.project.spiti_valley.location.dto.LocationResponse location;
+    private org.project.spiti_valley.location.DTO.LocationResponse location;
 
 
     public LocalDateTime getUpdatedAt() {

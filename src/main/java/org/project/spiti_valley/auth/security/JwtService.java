@@ -21,7 +21,7 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
     private Key getSignInKey() {
-        System.out.println(secretKey);
+
         return Keys.hmacShaKeyFor(
                 secretKey.getBytes(StandardCharsets.UTF_8)
         );
@@ -35,10 +35,6 @@ public class JwtService {
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSignInKey())
                 .compact();
-
-        System.out.println("Generated Token:");
-        System.out.println(token);
-
         return token;
     }
     public String extractUsername(String token) {

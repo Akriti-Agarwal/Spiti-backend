@@ -9,5 +9,5 @@ class SpitiValleyApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }
+

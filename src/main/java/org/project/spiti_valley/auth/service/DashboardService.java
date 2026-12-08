@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import org.project.spiti_valley.auth.DTO.DashboardResponseDTO;
 import org.project.spiti_valley.auth.entity.*;
 import org.project.spiti_valley.auth.repository.*;
-import org.project.spiti_valley.location.dto.LocationResponse;
+import org.project.spiti_valley.location.DTO.LocationResponse;
 import org.project.spiti_valley.location.entity.LocationUpdate;
 import org.project.spiti_valley.location.repository.LocationRepository;
 import org.springframework.stereotype.Service;
@@ -223,7 +223,7 @@ public class DashboardService {
 
             locationResponse =
                     new LocationResponse(
-
+                            user.getId(),
                             location.getUser().getName(),
 
                             location.getUser().getPfp(),

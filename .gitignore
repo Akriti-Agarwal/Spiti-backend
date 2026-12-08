@@ -30,4 +30,19 @@ build/
 !**/src/test/**/build/
 
 ### VS Code ###
-.vscode/
+.vscode
+
+# Uploaded user files
+Uploads/
+uploads/
+
+# ZIP files
+*.zip
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

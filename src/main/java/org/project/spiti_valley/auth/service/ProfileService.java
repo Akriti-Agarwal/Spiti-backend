@@ -1,9 +1,11 @@
+
 package org.project.spiti_valley.auth.service;
 
 import lombok.RequiredArgsConstructor;
 import org.project.spiti_valley.auth.DTO.UserProfileDTO;
 import org.project.spiti_valley.auth.entity.User;
 import org.project.spiti_valley.auth.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,43 +20,37 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProfileService {
 
-
     private final UserRepository userRepository;
 
+    @Value("${BACKEND_URL:http://localhost:8080}")
+    private String backendUrl;
 
     private final String uploadDirectory = "uploads";
-
 
     public String uploadProfilePicture(
             MultipartFile file,
             String email
     ) throws IOException {
 
-
-        if(file.isEmpty()){
+        if (file.isEmpty()) {
             throw new RuntimeException("File is empty");
         }
-
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new RuntimeException("User not found")
                 );
 
-
         String fileName =
                 UUID.randomUUID()
                         + "_"
                         + file.getOriginalFilename();
 
-
         Path uploadPath = Paths.get(uploadDirectory);
 
-
-        if(!Files.exists(uploadPath)){
+        if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
-
 
         Files.copy(
                 file.getInputStream(),
@@ -62,19 +58,15 @@ public class ProfileService {
                 StandardCopyOption.REPLACE_EXISTING
         );
 
-
-        String imageUrl =
-                "http://localhost:8080/uploads/" + fileName;
-
+        String imageUrl = backendUrl + "/uploads/" + fileName;
 
         user.setPfp(imageUrl);
 
         userRepository.save(user);
 
-
         return imageUrl;
-
     }
+
     public UserProfileDTO getCurrentUser(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -87,5 +79,4 @@ public class ProfileService {
                 user.getPfp()
         );
     }
-
 }
