@@ -20,11 +20,9 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "http://localhost:5174",
-                "https://spiti-frontend-hbou.vercel.app"
-        ));
+        List<String> origins = java.util.Arrays.stream(frontendUrl.split(","))
+                .map(String::trim).filter(origin -> !origin.isEmpty()).distinct().toList();
+        config.setAllowedOrigins(origins);
 
         config.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")

@@ -25,7 +25,8 @@ public class ProfileService {
     @Value("${BACKEND_URL:http://localhost:8080}")
     private String backendUrl;
 
-    private final String uploadDirectory = "uploads";
+    @Value("${tripsync.profile.upload.directory:uploads}")
+    private String uploadDirectory;
 
     public String uploadProfilePicture(
             MultipartFile file,
