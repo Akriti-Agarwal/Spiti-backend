@@ -17,6 +17,7 @@ public class TripService {
     private final TripRepository tripRepository;
     private final TripMemberRepository tripMemberRepository;
     private final ItineraryRepository itineraryRepository;
+    private final DashboardService dashboardService;
 
 
     public Trip getTrip(Long id) {
@@ -30,9 +31,11 @@ public class TripService {
 
         return tripMemberRepository.findByTrip(trip);
     }
-    public List<Itinerary> getTripItinerary(){
+    public List<Itinerary> getTripItinerary(Long tripId){
+        return itineraryRepository.findByTripIdOrderByDayNumber(tripId);
+    }
 
-        return itineraryRepository.findByTripIdOrderByDayNumber(1L);
-
+    public org.project.spiti_valley.auth.DTO.DashboardResponseDTO getDashboard(Long tripId, String email) {
+        return dashboardService.getDashboard(tripId, email);
     }
 }

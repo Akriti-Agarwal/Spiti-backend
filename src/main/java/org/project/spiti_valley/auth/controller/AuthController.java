@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -24,15 +25,15 @@ public class AuthController {
     private final AuthService authService;
     private final UserRepository userRepository;
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO loginRequestDTO) {
+    public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         return ResponseEntity.ok(authService.login(loginRequestDTO));
     }
     @PostMapping("/register")
     public ResponseEntity<RegisterResponseDTO> register(
-            @RequestBody RegisterRequestDTO request) {
+            @Valid @RequestBody RegisterRequestDTO request) {
 
         RegisterResponseDTO response = authService.register(request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     @GetMapping("/get")
     public  ResponseEntity<List<RegisterResponseDTO>> getAllTravellers()

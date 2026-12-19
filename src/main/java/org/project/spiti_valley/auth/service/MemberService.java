@@ -21,17 +21,17 @@ public class MemberService {
     private final TripRepository tripRepository;
     private final TripMemberRepository tripMemberRepository;
 
-    public List<MemberResponse> getMembers() {
+    public List<MemberResponse> getMembers(Long tripId) {
 
         // Since there is only one expedition
-        Trip trip = tripRepository.findFirstByOrderByIdAsc();
+        Trip trip = tripRepository.findById(tripId).orElse(null);
 
         if (trip == null) {
             throw new RuntimeException("No expedition found.");
         }
 
-        List<Traveller> members =
-                tripMemberRepository.findByTrip(trip);
+        List<Traveller> members = tripMemberRepository.findByTrip(trip).stream()
+                .filter(m -> m.getMembershipStatus() == org.project.spiti_valley.auth.entity.MembershipStatus.APPROVED).toList();
 
         List<MemberResponse> response = new ArrayList<>();
 

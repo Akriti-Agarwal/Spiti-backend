@@ -7,6 +7,8 @@ import lombok.Setter;
 @Setter
 public class SosRequest {
 
+    private Long tripId;
+
     private Double latitude;
 
     private Double longitude;

@@ -8,16 +8,10 @@ import org.project.spiti_valley.auth.Exception.InvalidPasswordException;
 import org.project.spiti_valley.auth.entity.User;
 import org.project.spiti_valley.auth.repository.UserRepository;
 import org.project.spiti_valley.auth.security.JwtService;
-import org.project.spiti_valley.auth.entity.Traveller;
-import org.project.spiti_valley.auth.entity.Trip;
-import org.project.spiti_valley.auth.entity.TripRole;
-import org.project.spiti_valley.auth.repository.TripMemberRepository;
-import org.project.spiti_valley.auth.repository.TripRepository;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -26,8 +20,6 @@ public class AuthService {
     private final JwtService jwtService;
 
     private final UserRepository userRepository;
-    private final TripRepository tripRepository;
-    private final TripMemberRepository tripMemberRepository;
     private final PasswordEncoder passwordEncoder;
 
     public RegisterResponseDTO register(RegisterRequestDTO registerRequestDTO) {
@@ -46,23 +38,13 @@ public class AuthService {
                         registerRequestDTO.getPassword()
                 );
         User newUser = new User();
+        newUser.setGlobalRole(org.project.spiti_valley.auth.entity.GlobalRole.USER);
         newUser.setEmail(registerRequestDTO.getEmail());
         newUser.setPassword(encryptedPassword);
         newUser.setName(registerRequestDTO.getName());
         newUser.setPhoneNumber(registerRequestDTO.getPhoneNumber());
         User savedUser = userRepository.save(newUser);
-        Trip trip = tripRepository.findById(1L)
-                .orElseThrow(
-                        () -> new RuntimeException("Trip not found")
-                );
-        Traveller member = new Traveller();
 
-        member.setTrip(trip);
-        member.setTripRole(TripRole.TRAVELLER);
-        member.setJoined_at(LocalDateTime.now());
-        member.setTrip(trip);
-        member.setUser(savedUser);
-        tripMemberRepository.save(member);
 
         RegisterResponseDTO responseDTO =
                 new RegisterResponseDTO(
@@ -86,7 +68,7 @@ public class AuthService {
 
             }
         String token = jwtService.generateToken(user.getEmail());
-            return new LoginResponseDTO(token);
+            return new LoginResponseDTO(token, user.getId(), user.getEmail(), user.getName(), user.getGlobalRole().name());
 
     }
     public List<RegisterResponseDTO> getAllTravellers() {

@@ -35,16 +35,21 @@ public class ProfileService {
         if (file.isEmpty()) {
             throw new RuntimeException("File is empty");
         }
+        if (file.getSize() > 5 * 1024 * 1024) throw new IllegalArgumentException("Profile image must be 5 MB or smaller");
+        String contentType = file.getContentType();
+        String extension = switch (contentType == null ? "" : contentType) {
+            case "image/jpeg" -> ".jpg";
+            case "image/png" -> ".png";
+            case "image/webp" -> ".webp";
+            default -> throw new IllegalArgumentException("Only JPEG, PNG, and WebP images are allowed");
+        };
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new RuntimeException("User not found")
                 );
 
-        String fileName =
-                UUID.randomUUID()
-                        + "_"
-                        + file.getOriginalFilename();
+        String fileName = UUID.randomUUID() + extension;
 
         Path uploadPath = Paths.get(uploadDirectory);
 

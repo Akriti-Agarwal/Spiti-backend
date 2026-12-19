@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 @Entity
 @Table(name="users")
@@ -23,6 +24,8 @@ public class User implements UserDetails {
     private String updatedAt;
     private String phoneNumber;
 
+    @Enumerated(EnumType.STRING)
+    private GlobalRole globalRole = GlobalRole.USER;
     public String getPhoneNumber() {
         return phoneNumber;
     }
@@ -49,7 +52,7 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return List.of(new SimpleGrantedAuthority("ROLE_" + globalRole.name()));
     }
     @Override
     public String getPassword() {
@@ -115,5 +118,12 @@ public class User implements UserDetails {
 
     public void setCreatedAt(String createdAt) {
         this.createdAt = createdAt;
+    }
+    public GlobalRole getGlobalRole() {
+        return globalRole;
+    }
+
+    public void setGlobalRole(GlobalRole globalRole) {
+        this.globalRole = globalRole;
     }
 }

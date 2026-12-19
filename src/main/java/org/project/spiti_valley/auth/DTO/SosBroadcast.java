@@ -11,6 +11,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class SosBroadcast {
 
+    private Long tripId;
+
     private String user;
 
     private Double latitude;

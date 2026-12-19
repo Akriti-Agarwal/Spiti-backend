@@ -17,6 +17,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LocationController {
     private final LocationService locationService;
+    @PostMapping("/sharing/{tripId}/start")
+    public ResponseEntity<Void> startSharing(@PathVariable Long tripId, Authentication authentication) {
+        locationService.startSharing(authentication.getName(), tripId);
+        return ResponseEntity.noContent().build();
+    }
+    @PostMapping("/sharing/{tripId}/stop")
+    public ResponseEntity<Void> stopSharing(@PathVariable Long tripId, Authentication authentication) {
+        locationService.stopSharing(authentication.getName(), tripId);
+        return ResponseEntity.noContent().build();
+    }
     @GetMapping("/current/{tripId}")
     public ResponseEntity<List<LocationResponse>> getCurrentLocation(
             @PathVariable Long tripId

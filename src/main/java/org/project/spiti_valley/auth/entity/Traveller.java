@@ -19,6 +19,8 @@ public class Traveller {
     private LocalDateTime joined_at;
     @Enumerated(EnumType.STRING)
     private TripRole tripRole;
+    @Enumerated(EnumType.STRING)
+    private MembershipStatus membershipStatus = MembershipStatus.PENDING;
 
     private Boolean online;
 
@@ -28,6 +30,13 @@ public class Traveller {
 
     private LocalDateTime lastUpdated;
 
+    public MembershipStatus getMembershipStatus() {
+        return membershipStatus;
+    }
+
+    public void setMembershipStatus(MembershipStatus membershipStatus) {
+        this.membershipStatus = membershipStatus;
+    }
     public Integer getBatteryPercentage() {
         return batteryPercentage;
     }

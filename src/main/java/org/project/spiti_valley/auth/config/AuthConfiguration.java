@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.MediaType;
 
 @Configuration
 public class AuthConfiguration {
@@ -52,10 +53,25 @@ public class AuthConfiguration {
                         "/api/auth/register",
                         "/api/auth/login",
                         "/uploads/**",
-                        "/ws/**",
-                        "/ws"
+                        "/ws",
+                        "/ws/**"
                 ).permitAll()
+                .requestMatchers("/api/admin/**").hasAuthority("ROLE_PLATFORM_ADMIN")
+                .requestMatchers("/api/auth/get").hasAuthority("ROLE_PLATFORM_ADMIN")
                 .anyRequest().authenticated()
+        );
+
+        http.exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint((request, response, error) -> {
+                    response.setStatus(401);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write("{\"message\":\"Authentication required or token is invalid\"}");
+                })
+                .accessDeniedHandler((request, response, error) -> {
+                    response.setStatus(403);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write("{\"message\":\"Insufficient permissions\"}");
+                })
         );
 
         http.addFilterBefore(

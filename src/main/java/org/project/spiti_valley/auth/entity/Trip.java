@@ -20,6 +20,8 @@ public class Trip {
     String coverImage;
     @OneToMany(mappedBy = "trip")
     private List<LocationUpdate> locations;
+    @OneToOne(mappedBy = "trip", fetch = FetchType.LAZY)
+    private TripItinerary itinerary;
     @Enumerated(EnumType.STRING)
     private TripStatus status;
 
@@ -55,6 +57,16 @@ public class Trip {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public TripItinerary getItinerary() { return itinerary; }
+
+    public void setItinerary(TripItinerary itinerary) {
+        if (this.itinerary == itinerary) return;
+        TripItinerary previous = this.itinerary;
+        this.itinerary = itinerary;
+        if (previous != null && previous.getTrip() == this) previous.setTrip(null);
+        if (itinerary != null && itinerary.getTrip() != this) itinerary.setTrip(this);
     }
 
     public LocalDate getEndDate() {

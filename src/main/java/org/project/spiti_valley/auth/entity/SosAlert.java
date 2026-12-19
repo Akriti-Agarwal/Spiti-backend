@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "sos_alerts")
@@ -15,6 +17,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SosAlert {
+    public enum Status { ACTIVE, ACKNOWLEDGED, RESOLVED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,6 +26,8 @@ public class SosAlert {
     @ManyToOne
     private User user;
 
+    private Long tripId;
+
     private Double latitude;
 
     private Double longitude;
@@ -30,4 +35,17 @@ public class SosAlert {
     private String locationName;
 
     private LocalDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status = Status.ACTIVE;
+    @ManyToOne
+    private User acknowledgedBy;
+    private LocalDateTime acknowledgedAt;
+    @ManyToOne
+    private User resolvedBy;
+    private LocalDateTime resolvedAt;
+    @OneToMany(mappedBy = "alert", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<SosStatusEvent> statusEvents = new ArrayList<>();
 }

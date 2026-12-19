@@ -8,6 +8,8 @@ import org.project.spiti_valley.location.DTO.LocationResponse;
 import org.project.spiti_valley.location.entity.LocationUpdate;
 import org.project.spiti_valley.location.repository.LocationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,22 +27,20 @@ public class DashboardService {
     private final ExpeditionStatusRepository expeditionStatusRepository;
     private final UserRepository userRepository;
     private final LocationRepository locationRepository;
+    private final TripAccessService tripAccessService;
+    private final ExpeditionStatusService expeditionStatusService;
 
 
 
-    public DashboardResponseDTO getDashboard(String email) {
+    public DashboardResponseDTO getDashboard(Long tripId, String email) {
 
 
         // 1. Get expedition
 
-        Trip trip = tripRepository.findActiveTrip();
+        Trip trip = tripRepository.findById(tripId).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Trip not found"));
 
 
-        if (trip == null) {
-
-            throw new RuntimeException("No active expedition found");
-
-        }
+        tripAccessService.requireApprovedMember(email, tripId);
 
 
 
@@ -62,18 +62,11 @@ public class DashboardService {
         // 3. Logged in user
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("User not found")
-                );
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
 
 
-        Traveller traveller =
-                tripMemberRepository
-                        .findByUserAndTrip(user, trip)
-                        .orElseThrow(
-                                () -> new RuntimeException("Traveller not found")
-                        );
+        Traveller traveller = tripMemberRepository.findByUserAndTrip(user, trip).orElse(null);
 
 
 
@@ -89,18 +82,7 @@ public class DashboardService {
 
         // 5. Expedition status
 
-        ExpeditionStatus expeditionStatus =
-                expeditionStatusRepository
-                        .findByTrip_Id(trip.getId());
-
-
-        if(expeditionStatus == null){
-
-            throw new RuntimeException(
-                    "Expedition status not found"
-            );
-
-        }
+        ExpeditionStatus expeditionStatus = expeditionStatusService.getOrInitialize(trip.getId());
 
 
 
@@ -280,7 +262,7 @@ public class DashboardService {
 
                 user.getName(),
 
-                traveller.getTripRole().name(),
+                traveller == null ? GlobalRole.PLATFORM_ADMIN.name() : traveller.getTripRole().name(),
 
                 user.getPfp(),
 
@@ -298,6 +280,13 @@ public class DashboardService {
 
         );
 
+    }
+
+    @Deprecated
+    public DashboardResponseDTO getDashboard(String email) {
+        Trip active = tripRepository.findActiveTrip();
+        if (active == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "No active trip found");
+        return getDashboard(active.getId(), email);
     }
 
 }

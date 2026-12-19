@@ -4,6 +4,7 @@ public enum TripStatus {
 
     UPCOMING,
     ACTIVE,
-    COMPLETED
+    COMPLETED,
+    INACTIVE
 
 }
